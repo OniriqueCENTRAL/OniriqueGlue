@@ -874,7 +874,11 @@ std::vector<float> printLettering()
         // As on the console: a narrow bold grotesque for the front, a bold
         // serif for the maker's name.
         const Font sans (FontOptions ("Arial", 12.0f, Font::bold));
+       #if JUCE_MAC
+        const Font serif (FontOptions ("Palatino", 12.0f, Font::bold));
+       #else
         const Font serif (FontOptions ("Palatino Linotype", 12.0f, Font::bold));
+       #endif
 
         auto text = [&] (const String& s, float x, float y, float height, const Font& font = Font (FontOptions ("Arial", 12.0f, Font::bold)),
                          float narrow = 0.86f, float tracking = 0.0f)
@@ -986,7 +990,7 @@ std::vector<float> printLettering()
                 if (i == 0 || i == 5 || i == 10)
                 {
                     const auto at = around (c.x, c.y, degrees, i == 5 ? 35.0f : 37.0f);
-                    text (i == 0 ? low : i == 5 ? middle : high, at.x + (i == 0 ? -3.0f : i == 10 ? 3.0f : 0.0f), at.y + (i == 5 ? 0.0f : 3.0f), 12.5f);
+                    text (i == 0 ? low : i == 5 ? middle : high, at.x + (i == 0 ? -4.5f : i == 10 ? 4.5f : 0.0f), at.y + (i == 5 ? 0.0f : 0.5f), 12.5f);
                 }
                 else
                 {
@@ -1004,7 +1008,9 @@ std::vector<float> printLettering()
             {
                 dot (around (c.x, c.y, degrees, 32.0f));
                 const auto at = around (c.x, c.y, degrees, String (label).length() > 2 ? 46.0f : 42.0f);
-                text (label, at.x, at.y, 12.5f);
+                // A word needs more room beside its dot than a figure does.
+                const auto word = String (label).length() > 3;
+                text (label, at.x + (word ? 4.5f : 0.0f), at.y - (word ? 1.0f : 0.0f), 12.5f);
             }
         };
 
@@ -1036,15 +1042,16 @@ std::vector<float> printLettering()
             text (s, c.x, c.y + below, 15.5f);
         };
 
-        name ("threshold", "THRESHOLD", 43.0f);
-        name ("makeup", "MAKE-UP", 43.0f);
-        name ("attack", "ATTACK -mS", 43.0f);
-        name ("release", "RELEASE -S", 43.0f);
+        name ("threshold", "THRESHOLD", 49.5f);
+        name ("makeup", "MAKE-UP", 49.5f);
+        name ("attack", "ATTACK  ms", 44.0f);
+        name ("release", "RELEASE  s", 44.0f);
         name ("ratio", "RATIO", 44.0f);
-        name ("scfilter", "SC FILTER -Hz", 45.0f);
-        name ("headroom", "HR -dB", 29.0f);
-        name ("mix", "MIX -%", 45.0f);
-        name ("rate", "RATE -S", 49.0f);
+        name ("scfilter", "SC FILTER  Hz", 49.5f);
+        text ("HEADROOM", control ("headroom").x, control ("headroom").y + 27.0f, 13.3f);
+        text ("dB", control ("headroom").x, control ("headroom").y + 41.0f, 12.5f);
+        name ("mix", "MIX  %", 49.5f);
+        name ("rate", "RATE  s", 50.0f);
 
         // The ratio's centre mark, under its knob.
         g.fillRect (Rectangle<float> (127.2f, 530.0f, 1.6f, 6.0f));
